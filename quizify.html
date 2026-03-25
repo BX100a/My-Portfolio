@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quizify — Test Your Frontend Knowledge</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0a1e;
+    --surface: #16122e;
+    --surface2: #1e1838;
+    --violet: #7c3aed;
+    --violet-light: #a855f7;
+    --pink: #ec4899;
+    --cyan: #22d3ee;
+    --yellow: #fbbf24;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f3f0ff;
+    --muted: rgba(243,240,255,0.45);
+    --border: rgba(124,58,237,0.3);
+    --glow: rgba(124,58,237,0.4);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.6) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  /* Glow effects */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .app { max-width: 760px; margin: 0 auto; padding: 40px 24px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .app-header { text-align: center; margin-bottom: 60px; }
+  .logo { font-family: 'Press Start 2P', monospace; font-size: clamp(22px, 4vw, 36px); color: var(--violet-light); text-shadow: 0 0 30px var(--glow), 0 0 60px var(--glow); margin-bottom: 12px; letter-spacing: 0.02em; }
+  .logo span { color: var(--pink); }
+  .tagline { font-size: 14px; color: var(--muted); letter-spacing: 0.05em; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* START SCREEN */
+  .start-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 48px; text-align: center;
+    box-shadow: 0 0 60px rgba(124,58,237,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .start-icon { font-size: 64px; margin-bottom: 24px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .start-title { font-family: 'Press Start 2P', monospace; font-size: 18px; line-height: 1.8; color: var(--text); margin-bottom: 16px; }
+  .start-desc { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 40px; max-width: 420px; margin-left: auto; margin-right: auto; }
+  .diff-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .diff-btns { display: flex; gap: 10px; justify-content: center; margin-bottom: 40px; }
+  .diff-btn {
+    padding: 10px 20px; border-radius: 30px; border: 1px solid var(--border);
+    background: none; color: var(--muted); font-size: 13px; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .diff-btn:hover { border-color: var(--violet-light); color: var(--violet-light); }
+  .diff-btn.active { background: var(--violet); border-color: var(--violet); color: white; }
+  .start-btn {
+    padding: 18px 56px;
+    background: linear-gradient(135deg, var(--violet), var(--pink));
+    border: none; border-radius: 12px; color: white;
+    font-family: 'Press Start 2P', monospace; font-size: 12px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 30px rgba(124,58,237,0.4);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(124,58,237,0.6); }
+
+  /* QUIZ SCREEN */
+  .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+  .q-counter { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--muted); }
+  .score-badge { display: flex; align-items: center; gap: 8px; font-family: 'Press Start 2P', monospace; font-size: 12px; }
+  .score-num { color: var(--yellow); }
+
+  /* TIMER */
+  .timer-ring-wrap { display: flex; align-items: center; gap: 12px; }
+  .timer-circle { width: 56px; height: 56px; position: relative; }
+  .timer-circle svg { transform: rotate(-90deg); }
+  .timer-bg { fill: none; stroke: var(--surface2); stroke-width: 4; }
+  .timer-fill { fill: none; stroke: var(--cyan); stroke-width: 4; stroke-dasharray: 138; transition: stroke-dashoffset 1s linear, stroke 0.5s; stroke-linecap: round; }
+  .timer-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Press Start 2P', monospace; font-size: 13px; color: var(--cyan); }
+
+  /* PROGRESS BAR */
+  .progress-track { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 32px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(to right, var(--violet), var(--pink)); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* QUESTION */
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 40px; margin-bottom: 24px;
+    box-shadow: 0 0 40px rgba(124,58,237,0.08), inset 0 1px 0 rgba(255,255,255,0.04);
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .q-cat { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violet-light); margin-bottom: 16px; }
+  .q-text { font-size: clamp(16px, 2.5vw, 20px); line-height: 1.5; font-weight: 500; color: var(--text); }
+
+  /* OPTIONS */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .option-btn {
+    padding: 18px 20px; border-radius: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-size: 14px; text-align: left; cursor: pointer;
+    transition: all 0.15s; display: flex; align-items: flex-start; gap: 12px;
+    font-family: 'Inter', sans-serif; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--violet-light); background: rgba(124,58,237,0.12); transform: translateY(-1px); }
+  .option-btn .opt-letter { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--violet-light); flex-shrink: 0; margin-top: 2px; }
+  .option-btn.correct { background: rgba(16,185,129,0.15); border-color: var(--green); color: var(--green); }
+  .option-btn.wrong { background: rgba(239,68,68,0.15); border-color: var(--red); color: var(--red); }
+  .option-btn.reveal { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); }
+  .option-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback { text-align: center; margin-bottom: 24px; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .feedback-text { font-family: 'Press Start 2P', monospace; font-size: 13px; }
+  .feedback.correct .feedback-text { color: var(--green); }
+  .feedback.wrong .feedback-text { color: var(--red); }
+
+  .next-btn {
+    display: block; width: 100%; padding: 18px;
+    background: linear-gradient(135deg, var(--violet), var(--pink));
+    border: none; border-radius: 12px; color: white;
+    font-family: 'Press Start 2P', monospace; font-size: 11px;
+    cursor: pointer; transition: all 0.15s; box-shadow: 0 0 20px rgba(124,58,237,0.3);
+  }
+  .next-btn:hover { box-shadow: 0 0 40px rgba(124,58,237,0.5); transform: translateY(-1px); }
+  .next-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* RESULTS */
+  .result-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 56px 40px; text-align: center; }
+  .result-emoji { font-size: 72px; margin-bottom: 24px; animation: bounce 0.6s ease; }
+  @keyframes bounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+  .result-title { font-family: 'Press Start 2P', monospace; font-size: 18px; line-height: 1.8; color: var(--violet-light); margin-bottom: 8px; }
+  .result-score { font-family: 'Press Start 2P', monospace; font-size: 14px; color: var(--yellow); margin-bottom: 32px; }
+  .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  .result-stat { background: var(--surface2); border-radius: 12px; padding: 20px; }
+  .rs-num { font-family: 'Press Start 2P', monospace; font-size: 20px; margin-bottom: 8px; }
+  .rs-lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+  .result-msg { font-size: 15px; color: var(--muted); margin-bottom: 40px; line-height: 1.6; }
+  .replay-btn {
+    padding: 18px 48px;
+    background: linear-gradient(135deg, var(--violet), var(--pink));
+    border: none; border-radius: 12px; color: white;
+    font-family: 'Press Start 2P', monospace; font-size: 11px; cursor: pointer; transition: all 0.15s;
+    box-shadow: 0 0 30px rgba(124,58,237,0.4);
+  }
+  .replay-btn:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(124,58,237,0.6); }
+
+  @media (max-width: 500px) {
+    .options { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .start-card, .question-card, .result-card { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <div class="logo">QUIZ<span>ify</span></div>
+    <div class="tagline">Test your Frontend Developer knowledge</div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="screen active" id="startScreen">
+    <div class="start-card">
+      <div class="start-icon">🧠</div>
+      <div class="start-title">FRONTEND<br>CHALLENGE</div>
+      <p class="start-desc">10 questions covering HTML, CSS, and JavaScript. Each question is timed. Are you ready?</p>
+      <div class="diff-label">Choose Difficulty</div>
+      <div class="diff-btns">
+        <button class="diff-btn active" onclick="setDiff('easy', this)">Easy</button>
+        <button class="diff-btn" onclick="setDiff('medium', this)">Medium</button>
+        <button class="diff-btn" onclick="setDiff('hard', this)">Hard</button>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">START GAME</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-meta">
+      <div class="q-counter" id="qCounter">Q 1 / 10</div>
+      <div class="timer-ring-wrap">
+        <div class="timer-circle">
+          <svg viewBox="0 0 44 44" width="56" height="56">
+            <circle class="timer-bg" cx="22" cy="22" r="18"/>
+            <circle class="timer-fill" id="timerRing" cx="22" cy="22" r="18" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-num" id="timerNum">30</div>
+        </div>
+      </div>
+      <div class="score-badge">⭐ <span class="score-num" id="scoreDisplay">0</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="question-card" id="questionCard">
+      <div class="q-cat" id="qCat"></div>
+      <div class="q-text" id="qText"></div>
+    </div>
+    <div class="options" id="optionsGrid"></div>
+    <div class="feedback" id="feedback" style="margin-top:16px"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>NEXT →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="resultScreen">
+    <div class="result-card" id="resultCard"></div>
+  </div>
+</div>
+
+<script>
+const allQuestions = [
+  { cat: 'HTML', q: 'Which tag is used to define the document\'s character encoding?', opts: ['<charset>', '<meta charset>', '<encoding>', '<head charset>'], ans: 1 },
+  { cat: 'CSS', q: 'Which CSS property controls the space BETWEEN an element\'s border and its content?', opts: ['margin', 'spacing', 'padding', 'gap'], ans: 2 },
+  { cat: 'JavaScript', q: 'What does "DOM" stand for?', opts: ['Data Object Model', 'Document Object Model', 'Display Output Method', 'Dynamic Order Module'], ans: 1 },
+  { cat: 'CSS', q: 'Which value makes a flex container wrap its children to the next line?', opts: ['flex-flow: wrap', 'flex-wrap: wrap', 'flex: wrap', 'wrap: flex'], ans: 1 },
+  { cat: 'HTML', q: 'Which HTML5 element is used for navigation links?', opts: ['<menu>', '<navigation>', '<nav>', '<links>'], ans: 2 },
+  { cat: 'JavaScript', q: 'Which method removes the last element from an array?', opts: ['array.shift()', 'array.splice()', 'array.pop()', 'array.remove()'], ans: 2 },
+  { cat: 'CSS', q: 'What is the default position value of an HTML element?', opts: ['relative', 'absolute', 'fixed', 'static'], ans: 3 },
+  { cat: 'JavaScript', q: 'What does "=== " check in JavaScript?', opts: ['Value only', 'Type only', 'Both value and type', 'Neither'], ans: 2 },
+  { cat: 'HTML', q: 'Which attribute makes a form input required?', opts: ['mandatory', 'required', 'validate', 'must-fill'], ans: 1 },
+  { cat: 'CSS', q: 'Which unit is relative to the root element\'s font size?', opts: ['em', 'vh', 'rem', 'px'], ans: 2 },
+  { cat: 'JavaScript', q: 'What is the correct way to write a JavaScript arrow function?', opts: ['function => (x) {}', '(x) => {}', 'x -> {}', '=> x {}'], ans: 1 },
+  { cat: 'CSS', q: 'Which property is used to apply multiple backgrounds?', opts: ['background-multiple', 'background', 'multi-background', 'backgrounds'], ans: 1 },
+];
+
+let questions = [], currentQ = 0, score = 0, timer = null, timeLeft = 30, difficulty = 'easy', answered = false;
+
+const timeByDiff = { easy: 30, medium: 20, hard: 12 };
+
+function setDiff(d, btn) {
+  difficulty = d;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startQuiz() {
+  questions = shuffle(allQuestions).slice(0, 10);
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('quizScreen').classList.add('active');
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[currentQ];
+  document.getElementById('qCounter').textContent = `Q ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('progressBar').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('qCat').textContent = `[ ${q.cat} ]`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('feedback').innerHTML = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtn').disabled = true;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('optionsGrid').innerHTML = q.opts.map((opt, i) => `
+    <button class="option-btn" onclick="selectAnswer(${i})" id="opt-${i}">
+      <span class="opt-letter">${letters[i]}</span> ${opt}
+    </button>`).join('');
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = timeByDiff[difficulty];
+  updateTimerUI();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const circumference = 2 * Math.PI * 18;
+  const pct = timeLeft / timeByDiff[difficulty];
+  const offset = circumference * (1 - pct);
+  const ring = document.getElementById('timerRing');
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = pct > 0.5 ? 'var(--cyan)' : pct > 0.25 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('timerNum').textContent = timeLeft;
+  document.getElementById('timerNum').style.color = pct > 0.5 ? 'var(--cyan)' : pct > 0.25 ? 'var(--yellow)' : 'var(--red)';
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  const q = questions[currentQ];
+  const correct = i === q.ans;
+  if (correct) score++;
+  document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.ans) btn.classList.add('correct');
+    else if (idx === i && !correct) btn.classList.add('wrong');
+    else btn.classList.add('reveal');
+  });
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback ${correct ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<span class="feedback-text">${correct ? '✓ CORRECT! +1' : '✗ WRONG!'}</span>`;
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function timeUp() {
+  answered = true;
+  const q = questions[currentQ];
+  document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.ans) btn.classList.add('reveal');
+  });
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback wrong';
+  fb.innerHTML = `<span class="feedback-text">⏱ TIME'S UP!</span>`;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) showResults();
+  else showQuestion();
+}
+
+function showResults() {
+  clearInterval(timer);
+  document.getElementById('quizScreen').classList.remove('active');
+  document.getElementById('resultScreen').classList.add('active');
+  const pct = Math.round((score / questions.length) * 100);
+  let emoji, title, msg;
+  if (pct >= 90) { emoji = '🏆'; title = 'LEGENDARY!'; msg = "You're a true frontend master. Outstanding performance!"; }
+  else if (pct >= 70) { emoji = '🌟'; title = 'EXCELLENT!'; msg = "Great work! You clearly know your stuff. Keep building!"; }
+  else if (pct >= 50) { emoji = '👍'; title = 'NICE WORK!'; msg = "Solid effort! A bit more practice and you'll ace this."; }
+  else { emoji = '📚'; title = 'KEEP LEARNING'; msg = "Don't worry — every expert was once a beginner. Review the basics and try again!"; }
+
+  document.getElementById('resultCard').innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-title">${title}</div>
+    <div class="result-score">${score} / ${questions.length} CORRECT · ${pct}%</div>
+    <div class="result-grid">
+      <div class="result-stat"><div class="rs-num" style="color:var(--green)">${score}</div><div class="rs-lbl">Correct</div></div>
+      <div class="result-stat"><div class="rs-num" style="color:var(--red)">${questions.length - score}</div><div class="rs-lbl">Wrong</div></div>
+      <div class="result-stat"><div class="rs-num" style="color:var(--yellow)">${pct}%</div><div class="rs-lbl">Score</div></div>
+    </div>
+    <p class="result-msg">${msg}</p>
+    <button class="replay-btn" onclick="resetQuiz()">PLAY AGAIN</button>`;
+}
+
+function resetQuiz() {
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('startScreen').classList.add('active');
+}
+</script>
+</body>
+</html>

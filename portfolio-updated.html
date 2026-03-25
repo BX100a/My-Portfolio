@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Olatunde Bright — Frontend Developer Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8; --ink: #0e0e0e; --accent: #e84c1e; --muted: #8a8070; --line: rgba(14,14,14,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
+  .cursor-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+  .cursor-ring { width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: all 0.18s ease; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 100; opacity: 0.5; }
+  nav { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 24px 48px; z-index: 50; mix-blend-mode: multiply; }
+  .nav-logo { font-family: 'Space Mono', monospace; font-size: 13px; letter-spacing: 0.05em; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .hero-left { padding: 160px 48px 80px; display: flex; flex-direction: column; justify-content: flex-end; border-right: 1px solid var(--line); position: relative; }
+  .hero-tag { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--accent); }
+  .hero-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(72px, 8vw, 120px); line-height: 0.92; color: var(--ink); margin-bottom: 8px; }
+  .hero-name span { color: var(--accent); }
+  .hero-title { font-size: 18px; font-weight: 300; font-style: italic; color: var(--muted); margin-top: 24px; margin-bottom: 48px; }
+  .hero-cta { display: inline-flex; align-items: center; gap: 16px; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding: 16px 32px; border: 1px solid var(--ink); width: fit-content; transition: all 0.25s; position: relative; overflow: hidden; }
+  .hero-cta::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: translateX(-101%); transition: transform 0.25s; z-index: -1; }
+  .hero-cta:hover { color: var(--bg); } .hero-cta:hover::after { transform: translateX(0); }
+  .hero-right { padding: 160px 48px 80px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
+  .hero-bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); font-family: 'Bebas Neue', sans-serif; font-size: 220px; color: rgba(14,14,14,0.04); white-space: nowrap; pointer-events: none; line-height: 1; }
+  .stat-block { padding: 32px 0; border-top: 1px solid var(--line); }
+  .stat-number { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height: 1; color: var(--ink); }
+  .stat-number em { color: var(--accent); font-style: normal; }
+  .stat-label { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  section { border-bottom: 1px solid var(--line); }
+  .section-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding: 20px 48px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 16px; }
+  .section-label::after { content: attr(data-num); margin-left: auto; color: var(--line); font-size: 32px; font-family: 'Bebas Neue', sans-serif; line-height: 1; letter-spacing: 0; }
+  .about-inner { display: grid; grid-template-columns: 1fr 1fr; }
+  .about-text { padding: 80px 48px; border-right: 1px solid var(--line); }
+  .about-headline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 5vw, 72px); line-height: 0.95; margin-bottom: 40px; }
+  .about-headline em { color: var(--accent); font-style: normal; }
+  .about-body { font-size: 16px; line-height: 1.8; color: #3a3530; max-width: 480px; }
+  .about-body p + p { margin-top: 20px; }
+  .about-skills { padding: 80px 48px; }
+  .skills-title { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 40px; }
+  .skill-row { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .skill-name { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--ink); width: 100px; flex-shrink: 0; }
+  .skill-bar-wrap { flex: 1; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .skill-bar-fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+  .skill-pct { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); width: 36px; text-align: right; }
+  .projects-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .project-card { padding: 56px 48px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; overflow: hidden; transition: background 0.3s; cursor: pointer; }
+  .project-card:nth-child(even) { border-right: none; }
+  .project-card:nth-last-child(-n+2) { border-bottom: none; }
+  .project-card:hover { background: var(--ink); }
+  .project-card:hover .project-num, .project-card:hover .project-title, .project-card:hover .project-desc, .project-card:hover .project-tags span { color: rgba(245,240,232,0.6); }
+  .project-card:hover .project-title { color: var(--bg); }
+  .project-card:hover .project-arrow { background: var(--accent); color: var(--bg); }
+  .project-num { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 32px; transition: color 0.3s; }
+  .project-title { font-family: 'Bebas Neue', sans-serif; font-size: 42px; line-height: 0.95; color: var(--ink); margin-bottom: 16px; transition: color 0.3s; }
+  .project-desc { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 32px; max-width: 340px; transition: color 0.3s; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+  .project-tags span { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 6px 12px; border: 1px solid var(--line); transition: color 0.3s, border-color 0.3s; }
+  .project-card:hover .project-tags span { border-color: rgba(245,240,232,0.15); }
+  .project-arrow { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); font-size: 18px; transition: all 0.25s; color: var(--ink); }
+  .project-color-strip { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .contact-inner { display: grid; grid-template-columns: 1.2fr 0.8fr; min-height: 400px; }
+  .contact-left { padding: 80px 48px; border-right: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; }
+  .contact-headline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px, 7vw, 100px); line-height: 0.92; color: var(--ink); }
+  .contact-headline em { color: var(--accent); font-style: normal; }
+  .contact-email { font-family: 'Space Mono', monospace; font-size: 13px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 4px; transition: color 0.2s, border-color 0.2s; }
+  .contact-email:hover { color: var(--accent); border-color: var(--accent); }
+  .contact-right { padding: 80px 48px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .contact-link { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.05em; transition: color 0.2s; }
+  .contact-link:hover { color: var(--accent); }
+  footer { padding: 24px 48px; display: flex; justify-content: space-between; align-items: center; }
+  footer p { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  .scroll-indicator { position: fixed; bottom: 40px; right: 48px; display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 40; }
+  .scroll-indicator span { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); writing-mode: vertical-rl; }
+  .scroll-line { width: 1px; height: 60px; background: var(--line); position: relative; overflow: hidden; }
+  .scroll-line::after { content: ''; position: absolute; top: 0; width: 100%; height: 30px; background: var(--accent); animation: scrollDrop 1.6s ease-in-out infinite; }
+  @keyframes scrollDrop { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; } .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; } .hero-left { padding: 120px 24px 48px; border-right: none; border-bottom: 1px solid var(--line); } .hero-right { padding: 48px 24px; }
+    .about-inner, .contact-inner { grid-template-columns: 1fr; } .about-text { border-right: none; border-bottom: 1px solid var(--line); }
+    .about-text, .about-skills, .contact-left, .contact-right { padding: 48px 24px; }
+    .projects-grid { grid-template-columns: 1fr; } .project-card { border-right: none !important; } .project-card:nth-last-child(-n+2) { border-bottom: 1px solid var(--line); } .project-card:last-child { border-bottom: none; }
+    .section-label { padding: 16px 24px; } .contact-left { border-right: none; border-bottom: 1px solid var(--line); }
+    footer { padding: 20px 24px; flex-direction: column; gap: 8px; text-align: center; } .scroll-indicator { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a class="nav-logo" href="#">OB — 2024</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Frontend Developer</div>
+    <h1 class="hero-name">Olatunde<br><span>Bright</span></h1>
+    <p class="hero-title">Crafting the web, one pixel at a time.</p>
+    <a href="#projects" class="hero-cta">View My Work →</a>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bg-text">CODE</div>
+    <div class="stat-block fade-up"><div class="stat-number">2<em>+</em></div><div class="stat-label">Years Experience</div></div>
+    <div class="stat-block fade-up" style="transition-delay:0.1s"><div class="stat-number">6<em>+</em></div><div class="stat-label">Live Projects</div></div>
+    <div class="stat-block fade-up" style="transition-delay:0.2s"><div class="stat-number">3<em>+</em></div><div class="stat-label">Core Technologies</div></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-label" data-num="01">About Me</div>
+  <div class="about-inner">
+    <div class="about-text fade-up">
+      <h2 class="about-headline">Building<br><em>Beautiful</em><br>Web Experiences</h2>
+      <div class="about-body">
+        <p>I'm <strong>Adeniyi Bright Olatunde</strong> — a passionate frontend developer with over 2 years of hands-on experience turning ideas into seamless, visually compelling digital products.</p>
+        <p>My foundation is deeply rooted in the core trio: <strong>HTML, CSS, and JavaScript</strong>. I approach every interface as a problem to be solved and a story to be told — with clean structure, smooth interactions, and pixel-perfect attention to detail.</p>
+        <p>Currently expanding my toolkit into <strong>React.js</strong>, I'm at that exciting stage where fundamentals meet modern tooling — and the results speak for themselves.</p>
+        <p>Whether it's a responsive landing page, an interactive UI component, or a polished web application, I bring both technical precision and design sensibility to every project I touch.</p>
+      </div>
+    </div>
+    <div class="about-skills fade-up">
+      <p class="skills-title">Technical Stack</p>
+      <div class="skill-row"><span class="skill-name">HTML5</span><div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="0.95"></div></div><span class="skill-pct">95%</span></div>
+      <div class="skill-row"><span class="skill-name">CSS3</span><div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="0.92"></div></div><span class="skill-pct">92%</span></div>
+      <div class="skill-row"><span class="skill-name">JavaScript</span><div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="0.85"></div></div><span class="skill-pct">85%</span></div>
+      <div class="skill-row"><span class="skill-name">React.js</span><div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="0.40"></div></div><span class="skill-pct">40%</span></div>
+      <div class="skill-row"><span class="skill-name">Git</span><div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="0.75"></div></div><span class="skill-pct">75%</span></div>
+      <div class="skill-row"><span class="skill-name">Responsive</span><div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="0.90"></div></div><span class="skill-pct">90%</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-label" data-num="02">Projects</div>
+  <div class="projects-grid">
+    <div class="project-card fade-up" onclick="window.open('snapshop.html','_blank')">
+      <div class="project-color-strip" style="background:#c9a84c"></div>
+      <div class="project-num">001 — E-Commerce</div>
+      <h3 class="project-title">SnapShop<br>Landing Page</h3>
+      <p class="project-desc">Dark luxury e-commerce store with cart drawer, wishlist, size selection, and sort functionality. Gold on black aesthetic.</p>
+      <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+      <div class="project-arrow">↗</div>
+    </div>
+    <div class="project-card fade-up" style="transition-delay:0.1s" onclick="window.open('skycast.html','_blank')">
+      <div class="project-color-strip" style="background:#22d3ee"></div>
+      <div class="project-num">002 — Weather App</div>
+      <h3 class="project-title">SkyCast<br>Weather UI</h3>
+      <p class="project-desc">Glassmorphic weather dashboard with city search, 5-day forecast, UV index, and °C/°F toggle. Dynamic sky gradient backgrounds.</p>
+      <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+      <div class="project-arrow">↗</div>
+    </div>
+    <div class="project-card fade-up" style="transition-delay:0.15s" onclick="window.open('taskflow.html','_blank')">
+      <div class="project-color-strip" style="background:#4afa78"></div>
+      <div class="project-num">003 — Productivity</div>
+      <h3 class="project-title">TaskFlow<br>To-Do App</h3>
+      <p class="project-desc">Terminal-green productivity app with priority tagging, category filters, progress tracking, and stats sidebar.</p>
+      <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+      <div class="project-arrow">↗</div>
+    </div>
+    <div class="project-card fade-up" style="transition-delay:0.2s" onclick="window.open('prose-blog.html','_blank')">
+      <div class="project-color-strip" style="background:#c4552a"></div>
+      <div class="project-num">004 — Blog Platform</div>
+      <h3 class="project-title">Prose<br>Blog Template</h3>
+      <p class="project-desc">Warm editorial blog with article modals, category filtering, search, reading time, and newsletter section.</p>
+      <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+      <div class="project-arrow">↗</div>
+    </div>
+    <div class="project-card fade-up" style="transition-delay:0.25s" onclick="window.open('quizify.html','_blank')">
+      <div class="project-color-strip" style="background:#a855f7"></div>
+      <div class="project-num">005 — Interactive Quiz</div>
+      <h3 class="project-title">Quizify<br>Quiz App</h3>
+      <p class="project-desc">Retro-arcade quiz game with countdown timer, difficulty modes, animated results, and 12 frontend dev questions.</p>
+      <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+      <div class="project-arrow">↗</div>
+    </div>
+    <div class="project-card fade-up" style="transition-delay:0.3s">
+      <div class="project-color-strip" style="background:#e84c1e"></div>
+      <div class="project-num">006 — This Site</div>
+      <h3 class="project-title">Personal<br>Portfolio</h3>
+      <p class="project-desc">Editorial-style developer portfolio with custom cursor, scroll-triggered animations, and fully responsive layout.</p>
+      <div class="project-tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+      <div class="project-arrow">↗</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-label" data-num="03">Get In Touch</div>
+  <div class="contact-inner">
+    <div class="contact-left fade-up">
+      <h2 class="contact-headline">Let's<br>Build<br><em>Something.</em></h2>
+      <a href="mailto:brightadeniyi@gmail.com" class="contact-email">brightadeniyi1@gmail</a>
+    </div>
+    <div class="contact-right fade-up">
+      <a href="https://github.com/BX100a" class="contact-link">GitHub <span>↗</span></a>
+      <a href="https://www.linkedin.com/in/bright-olatunde-330b74322?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" class="contact-link">LinkedIn <span>↗</span></a>
+      <a href="Bright Adeniyi Cv.pdf" class="contact-link">Download CV <span>↓</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Adeniyi Bright Olatunde</p>
+  <p>Frontend Developer — Nigeria</p>
+</footer>
+<div class="scroll-indicator"><div class="scroll-line"></div><span>Scroll</span></div>
+
+<script>
+const dot = document.getElementById('cursorDot'), ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx + 'px'; dot.style.top = my + 'px'; });
+(function animateRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing); })();
+document.querySelectorAll('a, button, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width = '56px'; ring.style.height = '56px'; ring.style.borderColor = 'var(--accent)'; });
+  el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'var(--ink)'; });
+});
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      entry.target.querySelectorAll('.skill-bar-fill').forEach((bar, i) => { setTimeout(() => { bar.style.transform = `scaleX(${bar.dataset.width})`; }, i * 100); });
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up, .about-skills').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

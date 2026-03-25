@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prose — A Developer's Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f9f4ed;
+    --warm: #f2e9dc;
+    --terra: #c4552a;
+    --terra-dark: #9e3d1b;
+    --ink: #2a1f1a;
+    --ink-mid: #5a4a3a;
+    --ink-muted: #9a8a78;
+    --border: rgba(42,31,26,0.1);
+    --highlight: #fef3e2;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font-family: 'Lora', serif; line-height: 1.7; }
+  ::selection { background: rgba(196,85,42,0.15); }
+
+  /* TOP BAR */
+  .topbar { background: var(--ink); color: rgba(255,255,255,0.6); text-align: center; padding: 10px; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.1em; }
+  .topbar a { color: var(--terra); text-decoration: none; }
+
+  /* NAV */
+  nav {
+    border-bottom: 1px solid var(--border);
+    padding: 0 60px;
+    background: var(--cream);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+  .site-logo { font-family: 'Playfair Display', serif; font-size: 28px; font-style: italic; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { font-family: 'Jost', sans-serif; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--terra); }
+  .search-toggle { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--ink-muted); transition: color 0.2s; }
+  .search-toggle:hover { color: var(--terra); }
+
+  /* SEARCH BAR */
+  .search-bar {
+    background: var(--warm); border-bottom: 1px solid var(--border);
+    padding: 0 60px; overflow: hidden; max-height: 0; transition: max-height 0.3s, padding 0.3s;
+  }
+  .search-bar.open { max-height: 70px; padding: 16px 60px; }
+  .search-bar input {
+    width: 100%; background: none; border: none; font-family: 'Lora', serif; font-size: 16px;
+    color: var(--ink); outline: none;
+  }
+  .search-bar input::placeholder { color: var(--ink-muted); }
+
+  /* HERO FEATURE */
+  .hero { padding: 80px 60px; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 60px; border-bottom: 1px solid var(--border); }
+  .hero-main {}
+  .hero-eyebrow { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--terra); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .hero-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--terra); }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(36px, 5vw, 60px); line-height: 1.1; margin-bottom: 24px; }
+  .hero-excerpt { font-size: 17px; line-height: 1.8; color: var(--ink-mid); max-width: 520px; margin-bottom: 32px; }
+  .read-more {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--terra); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px;
+    transition: gap 0.2s;
+  }
+  .read-more:hover { gap: 18px; }
+
+  .hero-meta { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--terra); display: flex; align-items: center; justify-content: center; color: white; font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; flex-shrink: 0; }
+  .author-info { font-family: 'Jost', sans-serif; font-size: 13px; color: var(--ink-mid); }
+  .author-name { font-weight: 500; color: var(--ink); }
+
+  .hero-sidebar { border-left: 1px solid var(--border); padding-left: 60px; }
+  .sidebar-title { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 24px; }
+  .trending-list { display: flex; flex-direction: column; gap: 20px; }
+  .trending-item { display: flex; gap: 16px; align-items: flex-start; cursor: pointer; }
+  .trending-num { font-family: 'Playfair Display', serif; font-size: 32px; color: rgba(42,31,26,0.1); line-height: 1; flex-shrink: 0; }
+  .trending-title { font-family: 'Playfair Display', serif; font-size: 15px; line-height: 1.4; color: var(--ink); transition: color 0.2s; }
+  .trending-item:hover .trending-title { color: var(--terra); }
+  .trending-cat { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terra); margin-top: 4px; }
+
+  /* GRID */
+  .section { padding: 80px 60px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; border-bottom: 2px solid var(--ink); padding-bottom: 20px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 32px; }
+  .see-all { font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terra); text-decoration: none; }
+
+  /* CATEGORIES */
+  .cats { display: flex; gap: 8px; flex-wrap: wrap; padding: 24px 60px; border-bottom: 1px solid var(--border); }
+  .cat-pill {
+    font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 8px 18px; border-radius: 30px; border: 1px solid var(--border); color: var(--ink-muted);
+    cursor: pointer; transition: all 0.2s; background: none;
+  }
+  .cat-pill:hover, .cat-pill.active { background: var(--terra); color: white; border-color: var(--terra); }
+
+  .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  .post-card { cursor: pointer; }
+  .post-img {
+    aspect-ratio: 16/9; border-radius: 4px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; transition: transform 0.3s;
+    overflow: hidden; position: relative;
+  }
+  .post-card:hover .post-img { transform: scale(1.02); }
+  .post-cat { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--terra); margin-bottom: 10px; }
+  .post-title { font-family: 'Playfair Display', serif; font-size: 20px; line-height: 1.3; margin-bottom: 12px; transition: color 0.2s; }
+  .post-card:hover .post-title { color: var(--terra); }
+  .post-excerpt { font-size: 14px; color: var(--ink-mid); line-height: 1.7; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-footer { display: flex; justify-content: space-between; align-items: center; font-family: 'Jost', sans-serif; font-size: 12px; color: var(--ink-muted); }
+  .reading-time { background: var(--highlight); padding: 3px 8px; border-radius: 3px; font-size: 11px; }
+
+  /* ARTICLE MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(42,31,26,0.6); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; padding: 40px; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--cream); max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto;
+    padding: 60px; border-radius: 4px; position: relative;
+    transform: translateY(30px); transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close { position: absolute; top: 24px; right: 24px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--ink-muted); line-height: 1; }
+  .modal-cat { font-family: 'Jost', sans-serif; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--terra); margin-bottom: 20px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 36px; line-height: 1.2; margin-bottom: 24px; }
+  .modal-byline { font-family: 'Jost', sans-serif; font-size: 13px; color: var(--ink-muted); margin-bottom: 32px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+  .modal-body { font-size: 17px; line-height: 1.9; color: var(--ink-mid); }
+  .modal-body p + p { margin-top: 20px; }
+  .modal-body em { font-style: italic; color: var(--ink); }
+  .modal-body strong { color: var(--ink); font-weight: 700; }
+
+  /* NEWSLETTER */
+  .newsletter { background: var(--ink); padding: 80px 60px; text-align: center; }
+  .newsletter-title { font-family: 'Playfair Display', serif; font-size: 40px; font-style: italic; color: var(--cream); margin-bottom: 16px; }
+  .newsletter-sub { font-family: 'Jost', sans-serif; font-size: 15px; color: rgba(255,255,255,0.5); margin-bottom: 40px; }
+  .newsletter-form { display: flex; gap: 12px; max-width: 480px; margin: 0 auto; }
+  .nl-input { flex: 1; padding: 16px 24px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white; font-family: 'Lora', serif; font-size: 14px; outline: none; border-radius: 2px; }
+  .nl-input::placeholder { color: rgba(255,255,255,0.3); }
+  .nl-btn { padding: 16px 28px; background: var(--terra); color: white; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; border: none; cursor: pointer; border-radius: 2px; transition: background 0.2s; }
+  .nl-btn:hover { background: var(--terra-dark); }
+
+  @media (max-width: 900px) {
+    nav, .hero, .section, .cats, .newsletter { padding-left: 24px; padding-right: 24px; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-sidebar { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 40px; }
+    .posts-grid { grid-template-columns: 1fr; }
+    .search-bar.open { padding-left: 24px; padding-right: 24px; }
+    .modal { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">New: "The Art of Clean CSS Architecture" — <a href="#">Read now →</a></div>
+
+<nav>
+  <div class="nav-inner">
+    <a class="site-logo" href="#">Prose</a>
+    <ul class="nav-links">
+      <li><a href="#">Essays</a></li>
+      <li><a href="#">Tutorials</a></li>
+      <li><a href="#">Reviews</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+    <button class="search-toggle" onclick="toggleSearch()" title="Search">🔍</button>
+  </div>
+</nav>
+
+<div class="search-bar" id="searchBar">
+  <input type="text" placeholder="Search articles, topics, authors..." oninput="filterPosts(this.value)">
+</div>
+
+<div class="cats" id="catsBar">
+  <button class="cat-pill active" onclick="filterCat('All', this)">All</button>
+  <button class="cat-pill" onclick="filterCat('JavaScript', this)">JavaScript</button>
+  <button class="cat-pill" onclick="filterCat('CSS', this)">CSS</button>
+  <button class="cat-pill" onclick="filterCat('HTML', this)">HTML</button>
+  <button class="cat-pill" onclick="filterCat('React', this)">React</button>
+  <button class="cat-pill" onclick="filterCat('Career', this)">Career</button>
+  <button class="cat-pill" onclick="filterCat('Design', this)">Design</button>
+</div>
+
+<section class="hero">
+  <div class="hero-main">
+    <div class="hero-eyebrow">Featured Essay</div>
+    <h1 class="hero-title">The Quiet Power<br>of Semantic HTML</h1>
+    <div class="hero-meta">
+      <div class="avatar">B</div>
+      <div class="author-info">
+        <div class="author-name">Bright Olatunde</div>
+        <div>March 25, 2024 · 8 min read</div>
+      </div>
+    </div>
+    <p class="hero-excerpt">Before JavaScript existed, the web had structure. Before CSS brought beauty, it had meaning. In a world obsessed with frameworks and build tools, there's something quietly radical about a developer who truly understands the bones of the web.</p>
+    <a href="#" class="read-more" onclick="openModal(0); return false;">Continue Reading →</a>
+  </div>
+  <div class="hero-sidebar">
+    <div class="sidebar-title">Trending Now</div>
+    <div class="trending-list" id="trendingList"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Latest Articles</h2>
+    <a class="see-all" href="#">See All →</a>
+  </div>
+  <div class="posts-grid" id="postsGrid"></div>
+</section>
+
+<div class="newsletter">
+  <div class="newsletter-title">Stories for<br>Curious Builders</div>
+  <p class="newsletter-sub">Weekly essays on frontend craft, design thinking, and the joy of building things for the web.</p>
+  <div class="newsletter-form">
+    <input class="nl-input" type="email" placeholder="your@email.com">
+    <button class="nl-btn" onclick="handleSubscribe()">Subscribe</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const posts = [
+  { id: 0, cat: 'HTML', emoji: '📄', bg: '#f2e9dc', title: 'The Quiet Power of Semantic HTML', excerpt: 'How meaningful markup shapes accessibility, SEO, and the soul of the web.', date: 'Mar 25', read: '8 min', body: `<p>There's a certain kind of developer who treats HTML as mere scaffolding — a necessary inconvenience before the "real" JavaScript begins. This is a mistake.</p><p>Semantic HTML is <em>communication</em>. When you write <strong>&lt;article&gt;</strong> instead of <strong>&lt;div&gt;</strong>, you're telling the browser, the screen reader, the search engine, and your future self exactly what this thing <em>is</em>. That clarity compounds.</p><p>Accessibility becomes nearly automatic when your HTML has structure. A screen reader following heading hierarchy through an article doesn't need ARIA roles explained to it — the document already speaks. Navigation landmarks emerge. Focus order follows logic.</p><p>The web was built on text, meaning, and links. Before we layer on any abstraction, we owe it to the medium to get this layer right.</p>` },
+  { id: 1, cat: 'CSS', emoji: '🎨', bg: '#e8f4f8', title: 'Grid vs Flexbox: Knowing When to Use Each', excerpt: 'The real answer to one of frontend\'s most tired debates — context is everything.', date: 'Mar 18', read: '6 min', body: `<p>The question of Grid vs Flexbox is a bit like asking whether you should use a fork or a spoon. The answer depends entirely on what you're eating.</p><p><strong>Flexbox</strong> is for distributing items along a single axis. It's perfect for navbars, card rows, centering things, form elements — anything where you're thinking in one direction.</p><p><strong>Grid</strong> is for placing things in two dimensions simultaneously. It excels at page layouts, dashboard panels, and any design where items need to relate to both rows and columns at once.</p><p>The real insight is this: they work beautifully <em>together</em>. Use Grid for the outer layout of a page. Use Flexbox inside each Grid cell to arrange the contents. They're not rivals — they're collaborators.</p>` },
+  { id: 2, cat: 'JavaScript', emoji: '⚡', bg: '#fff8e1', title: 'Closures: The Feature That Makes JavaScript Tick', excerpt: 'Understanding the mechanism that powers everything from event handlers to React hooks.', date: 'Mar 10', read: '10 min', body: `<p>If there's one concept that separates a developer who <em>uses</em> JavaScript from one who <em>understands</em> it, it's closures.</p><p>A closure is a function that remembers the variables from its outer scope, even after that outer function has returned. Sound abstract? Here's why it matters: every callback you write, every event listener you attach, every custom hook in React — these all rely on closures to remember their context.</p><p>The classic counter example illustrates it perfectly. A function that increments a private counter, unreachable from outside, yet always remembers its current state. No class needed. No global variable. Just a function enclosing over a value.</p><p>Once you see closures, you see them <em>everywhere</em>.</p>` },
+  { id: 3, cat: 'React', emoji: '⚛️', bg: '#f0f4ff', title: 'From jQuery to React: A Story of Unlearning', excerpt: 'The hardest part of learning React isn\'t the syntax — it\'s the shift in how you think.', date: 'Mar 5', read: '7 min', body: `<p>I spent two years writing jQuery. Not because I was behind the times, but because jQuery genuinely solved problems elegantly. Selecting elements, handling events, making AJAX calls — it was all so <em>direct</em>.</p><p>Then React arrived and asked me to unlearn everything.</p><p>The jQuery mindset says: "When this event happens, find that element and change it." React says: "Describe what the UI should look like at any given state, and let me handle the rest." It's a fundamentally different mental model — declarative versus imperative.</p><p>The friction of that transition is real. But on the other side of it is a kind of clarity. Your UI becomes predictable. State flows in one direction. You stop fighting the DOM and start describing outcomes.</p>` },
+  { id: 4, cat: 'Career', emoji: '🚀', bg: '#f0fff4', title: 'How I Built My First Developer Portfolio', excerpt: 'A behind-the-scenes look at the choices, mistakes, and lessons from building in public.', date: 'Feb 28', read: '5 min', body: `<p>My first portfolio was, in hindsight, a disaster. Three JavaScript libraries for one page. Animation on animation. A custom cursor for no reason. It was trying so hard to impress that it forgot to <em>communicate</em>.</p><p>The second time, I asked myself a different question: "If a hiring manager has 45 seconds, what do they need to know?" The answer was simple: who I am, what I've built, and how to reach me.</p><p>Every element that didn't serve those three goals got cut. What remained was a page that loads fast, reads clearly, and gets responses.</p><p>Portfolios aren't showcases for how clever you are. They're introductions. Make them warm. Make them clear. Make them <em>you</em>.</p>` },
+  { id: 5, cat: 'Design', emoji: '✏️', bg: '#fdf2f8', title: 'Typography Is the Most Underrated Frontend Skill', excerpt: 'Why the developers who understand type always ship better interfaces.', date: 'Feb 20', read: '6 min', body: `<p>You can spend months learning design systems, color theory, and layout principles. But if your typography is off, none of it will feel right — and you probably won't know why.</p><p>Type sets the <em>rhythm</em> of an interface. The relationship between your body font and your heading scale. The line-height that makes paragraphs breathe. The letter-spacing that keeps all-caps from feeling cramped. These are not decorative choices — they're functional ones.</p><p>Great typography is invisible. When it's right, users simply read. When it's wrong, they stop and squint without knowing why.</p><p>Pick two fonts that have a reason to be together. Set a type scale. Give your text room to breathe. Your users — even if they never consciously notice — will thank you.</p>` },
+];
+
+let currentCat = 'All';
+
+function renderPosts(list) {
+  document.getElementById('postsGrid').innerHTML = list.map(p => `
+    <div class="post-card" onclick="openModal(${p.id})">
+      <div class="post-img" style="background:${p.bg};font-size:56px">${p.emoji}</div>
+      <div class="post-cat">${p.cat}</div>
+      <h3 class="post-title">${p.title}</h3>
+      <p class="post-excerpt">${p.excerpt}</p>
+      <div class="post-footer">
+        <span>${p.date}</span>
+        <span class="reading-time">⏱ ${p.read}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderTrending() {
+  document.getElementById('trendingList').innerHTML = posts.slice(1, 4).map((p, i) => `
+    <div class="trending-item" onclick="openModal(${p.id})">
+      <div class="trending-num">0${i+1}</div>
+      <div>
+        <div class="trending-title">${p.title}</div>
+        <div class="trending-cat">${p.cat}</div>
+      </div>
+    </div>`).join('');
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = cat === 'All' ? posts : posts.filter(p => p.cat === cat);
+  renderPosts(filtered);
+}
+
+function filterPosts(query) {
+  const q = query.toLowerCase();
+  const filtered = posts.filter(p => p.title.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+  renderPosts(filtered);
+}
+
+function openModal(id) {
+  const p = posts.find(x => x.id === id);
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-cat">${p.cat}</div>
+    <h2 class="modal-title">${p.title}</h2>
+    <div class="modal-byline">Bright Olatunde · ${p.date} · ${p.read} read</div>
+    <div class="modal-body">${p.body}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function toggleSearch() {
+  document.getElementById('searchBar').classList.toggle('open');
+}
+
+function handleSubscribe() {
+  alert('Thanks for subscribing! 🎉');
+}
+
+renderPosts(posts);
+renderTrending();
+</script>
+</body>
+</html>
